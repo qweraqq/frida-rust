@@ -57,16 +57,8 @@ fn main() {
         env::var("CARGO_MANIFEST_DIR").unwrap()
     );
 
-    #[cfg(feature = "auto-download")]
-    let include_dir = {
-        use frida_build::download_and_use_devkit;
-        if cfg!(feature = "js") {
-            download_and_use_devkit("gumjs", include_str!("FRIDA_VERSION").trim())
-        } else {
-            download_and_use_devkit("gum", include_str!("FRIDA_VERSION").trim())
-        }
-    };
-
+    let include_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("..").join("..").join("frida-gum").join("include").join("arm64-v8a").into_os_string().into_string().unwrap();
+    
     #[cfg(not(feature = "auto-download"))]
     if cfg!(feature = "js") {
         println!("cargo:rustc-link-lib=frida-gumjs");
@@ -81,8 +73,7 @@ fn main() {
     let bindings = bindgen::Builder::default()
         .use_core()
         .formatter(bindgen::Formatter::Prettyplease);
-
-    #[cfg(feature = "auto-download")]
+    
     let bindings = bindings.clang_arg(format!("-I{include_dir}"));
 
     #[cfg(not(feature = "auto-download"))]
@@ -127,8 +118,6 @@ fn main() {
     {
         let mut builder = cc::Build::new();
 
-        #[cfg(feature = "auto-download")]
-        #[allow(unused_mut)]
         let mut builder = builder.include(include_dir.clone());
 
         #[cfg(not(feature = "auto-download"))]
@@ -148,9 +137,6 @@ fn main() {
     #[cfg(feature = "invocation-listener")]
     {
         let mut builder = cc::Build::new();
-
-        #[cfg(feature = "auto-download")]
-        #[allow(unused_mut)]
         let mut builder = builder.include(include_dir.clone());
 
         #[cfg(not(feature = "auto-download"))]
@@ -167,11 +153,8 @@ fn main() {
             .compile("invocation_listener");
 
         let mut builder = cc::Build::new();
-
-        #[cfg(feature = "auto-download")]
-        #[allow(unused_mut)]
         let mut builder = builder.include(include_dir.clone());
-
+        
         #[cfg(not(feature = "auto-download"))]
         let builder = if docs {
             builder.include("include")
@@ -188,9 +171,6 @@ fn main() {
     #[cfg(feature = "stalker-observer")]
     {
         let mut builder = cc::Build::new();
-
-        #[cfg(feature = "auto-download")]
-        #[allow(unused_mut)]
         let mut builder = builder.include(include_dir.clone());
 
         #[cfg(not(feature = "auto-download"))]
@@ -211,9 +191,7 @@ fn main() {
     {
         let mut builder = cc::Build::new();
 
-        #[cfg(feature = "auto-download")]
-        #[allow(unused_mut)]
-        let mut builder = builder.include(include_dir);
+        let mut builder = builder.include(include_dir.clone());
 
         #[cfg(not(feature = "auto-download"))]
         let builder = if docs {
